@@ -1,13 +1,13 @@
 class Kiln < Formula
   desc "Rust agent harness: terminal UI, native provider features, open standards"
   homepage "https://github.com/Matthew-Eucaristo/homebrew-kiln"
-  version "0.1.0"
+  version "0.1.1"
   license any_of: ["MIT", "Apache-2.0"]
 
   on_macos do
     on_arm do
-      url "https://github.com/Matthew-Eucaristo/homebrew-kiln/releases/download/v0.1.0/kiln-0.1.0-macos-arm64.tar.gz"
-      sha256 "4233b678732cecfa3a8aae38ee6c016e3782fb36ade4f63c40ccf5b769ed025d"
+      url "https://github.com/Matthew-Eucaristo/homebrew-kiln/releases/download/v0.1.1/kiln-0.1.1-macos-arm64.tar.gz"
+      sha256 "3e1a137193470951c1b30ba5a05bb5a24c0f2af0994e1a3bf8888779d65076de"
     end
   end
 
@@ -16,6 +16,6 @@ class Kiln < Formula
   end
 
   test do
-    assert_match "kiln 0.1.0", shell_output("#{bin}/kiln --version")
+    assert_match "kiln 0.1.1", shell_output("#{bin}/kiln --version")
   end
 end
