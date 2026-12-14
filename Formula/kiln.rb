@@ -2,7 +2,7 @@ class Kiln < Formula
   desc "Rust agent harness: terminal UI, native provider features, open standards"
   homepage "https://github.com/Matthew-Eucaristo/homebrew-kiln"
   version "0.1.0"
-  license "MIT"
+  license any_of: ["MIT", "Apache-2.0"]
 
   on_macos do
     on_arm do
