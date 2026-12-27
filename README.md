@@ -32,7 +32,24 @@ For a small test in chat, select `/model openai gpt-6-luna`, then `/budget test`
 
 Use `/ask QUESTION` or `kiln ask "QUESTION"` for one answer without project files, tools or saved conversation history. For repository questions, use `/plan` before starting a task to allow only listing, searching and reading files.
 
+## Web search
+
+Use `/web --site docs.python.org What does islice do?` with a supported OpenAI or Anthropic model. Kiln sends your question and optional site filter without the repository, project instructions or chat history. Use public questions only. A lookup can incur search fees and input and output token charges.
+
+```sh
+kiln web --provider openai --model gpt-6-luna --site docs.python.org \
+  --dry-run "What does islice do?"
+```
+
+Remove `--dry-run` to search. Kiln requests at most one native search per question. It checks cited HTTPS links against returned results, includes inline references and prints source URLs. A matching link does not verify the answer. Kiln withholds uncited answers and does not automatically retry.
+
+Search results add input after token counting. Web search stays off under `--max-input` and the OpenAI `/budget test` preset. Use a separate `kiln web` command to leave the session budget intact.
+
+## Reviewing a proposal
+
 Review tracked files before connecting. Models can read eligible tracked text, including working changes. `--only PATH` limits edits. Sessions store snapshots and conversations locally. `--check 'command'` runs your check in a disposable macOS sandbox and requires a pass before applying. Shell tools are off by default.
+
+For small local tasks with a required check, Kiln can compare a limited correction with the current solution or request drafts after an ineffective edit. These calls count toward `--steps`. A selection still requires a passing final check. Inspect `/diff` before `/apply` and use `/undo` to restore the recorded files.
 
 ## Project instructions and context
 
@@ -47,7 +64,9 @@ Use `/instructions` or `kiln instructions PATH` to see which sources apply. More
 
 Use `/skills` to browse tracked project skills and personal skills in `.agents/skills`, `.claude/skills` and `.codex/skills`. Choose a skill in the picker or use `/skill NAME` before sending a task. The selected SKILL.md goes to the model. Starting a task with `$name` can select a tracked project skill only. Personal skills require explicit selection. Kiln does not run skill hooks. Use `/skill off` to clear the selection. A new chat, model switch or fork also clears it.
 
-Use `/context` to see request size, active references and the context policy. Kiln limits long tool results and keeps the original records locally. `/compact` queues a local checkpoint for the next follow-up. Inspect it with `/preview TASK` or cancel with `/compact off`. The checkpoint keeps user requests, references, changed paths and the latest check.
+Use `/context` to see request size, active references, compaction history and cache counts when the provider reports them. Kiln limits long tool results and keeps the original records locally. `/compact` queues a local checkpoint for the next follow-up. Inspect it with `/preview TASK` or cancel with `/compact off`. The checkpoint keeps user requests, references, changed paths and the latest check. When space permits it also keeps the next line or byte for unfinished reads.
+
+Kiln can shorten a new read, search, listing or diff to keep the previous messages intact. If a complete OpenAI read-only exchange with encrypted reasoning still exceeds the byte limit, Kiln can archive it as a unit and carry the visible observations forward as untrusted data. The original response remains in the local session. If an exchange cannot fit safely, increase `--context` on resume.
 
 On supported OpenAI models, Kiln enables server compaction when the request window is at least 48,000 bytes and there is no input cap. Server compaction can add input tokens after OpenAI counts the request. With `--max-input` or `/budget test`, Kiln uses local checkpoints and still sends any existing encrypted compaction items needed to continue. A smaller request in bytes can still use many tokens. Token limits are per run. Check your provider for billed amounts.
 
