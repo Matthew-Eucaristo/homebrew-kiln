@@ -22,11 +22,27 @@ kiln run --provider openai --model gpt-6-luna --steps 6 \
   --max-input 16000 --max-output 3000 --dry-run "Explain the failing test"
 ```
 
-This preview stays offline. Remove `--dry-run` to send a task to the OpenAI Responses API. API billing applies. Input limits use OpenAI's token counter before each generation and include cached input. Token budgets reset on each run or resume.
+This preview stays offline. Remove `--dry-run` to send a task to the OpenAI Responses API. API billing applies. Input limits use OpenAI's token counter before each generation and include cached input. Each run or resume starts a new budget.
 
-In chat, select the model with `/model openai gpt-6-luna`. Before sending a task, try `/budget calls 6 input 16000 output 3000` and `/effort low`. Use `/preview TASK` to check the settings offline.
+Starting with 0.2.1, new chats, hosted sessions and runs with a token budget save the call limit. `resume` and `fork` keep a lower saved limit unless you set `--steps` explicitly. For older sessions, specify `--steps` or inspect the default with `--dry-run`.
+
+In chat, select the model with `/model openai gpt-6-luna`. Before sending a task, try `/budget calls 6 input 16000 output 3000` and `/effort low`. Use `/preview TASK` to check the settings offline. `/status` shows usage across runs, including cache activity, reasoning tokens and any context changes the provider reports.
 
 Review tracked files before connecting. Models can read eligible tracked text, including working changes. `--only PATH` limits edits. Sessions store snapshots and conversations locally. `--check 'command'` runs your check in a disposable macOS sandbox and requires a pass before applying. Shell tools are off by default.
+
+## Continue or switch models
+
+Use `/fork` in an editable session to prepare a separate proposal. Choose a model with `/model`, inspect the inherited changes with `/diff` and use `/preview TASK` to see what the first request would include. Press ↑ to edit the task. Submit it to create the new session, or use `/parent` to cancel the draft and restore your previous settings.
+
+The new model can inspect the original snapshot and the proposed edits. Your edit scope and required check carry over. The previous conversation stays separate. To branch immediately with the same model, use `/fork TASK`. When you reopen a chat, Kiln keeps the tighter of your current and saved limits. A different model or different permissions open the session for review only.
+
+You can also preview from the shell. Replace `ID` with a session number from `kiln sessions`.
+
+```sh
+kiln resume ID --dry-run "Explain the change"
+kiln fork ID --provider openai --model gpt-6-luna --steps 6 \
+  --max-input 16000 --max-output 3000 --dry-run "Review the diff"
+```
 
 ## Codex and other MCP clients
 
