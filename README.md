@@ -11,11 +11,13 @@ kiln demo
 
 The demo works offline. Git and sandbox checks use Apple's Command Line Tools or a selected Xcode app in `/Applications`. Check the selected directory with `xcode-select -p`.
 
-Run `kiln` at the root of a Git checkout for chat. Type `/` for commands, `@` for files or `/model` to pick a provider. Kiln defaults to a local Chat Completions server on port 8080. For Ollama, use `/models ollama` with a local daemon that supports the `:local` suffix.
+Run `kiln` at the Git root or in a source subdirectory. The full-screen editor starts with a local Chat Completions endpoint selected on port 8080. It does not start a model server. Type `/` for commands, `@` for files or `/model` to pick a provider. Use `/models ollama` with a local daemon that supports the `:local` suffix.
+
+Open a draft with `kiln chat "Explain the failing test"`. Edit it before pressing Enter. Ctrl+J inserts a line, Ctrl+R finds past tasks in this terminal and Page Up or Page Down scrolls. Use `/clear` to clear the screen, `/new` to start a conversation or `/quit` to exit. For shell scrollback, run `kiln --inline`.
 
 ## Hosted models
 
-Save a key with `kiln auth openai`, `kiln auth anthropic`, `kiln auth gemini` or `kiln auth deepseek`. The hidden prompt writes to macOS Keychain. `kiln auth status` runs offline. Provider environment variables take precedence over Keychain. Use `kiln models openai` to list model IDs with your account.
+Open `kiln auth` or type `/auth` in chat. Choose OpenAI, Anthropic, Gemini or DeepSeek, paste a key into the hidden field and press Enter to review. Press S to save or replace the key in macOS Keychain. Esc discards the entry. You can also use a direct prompt such as `kiln auth openai`. Provider environment variables take precedence. Check setup offline with `kiln auth status` or fetch IDs from your account with `kiln models openai`.
 
 ```sh
 kiln run --provider openai --model gpt-6-luna --steps 6 \
@@ -26,9 +28,28 @@ This preview stays offline. Remove `--dry-run` to send a task to the OpenAI Resp
 
 Starting with 0.2.1, new chats, hosted sessions and runs with a token budget save the call limit. `resume` and `fork` keep a lower saved limit unless you set `--steps` explicitly. For older sessions, specify `--steps` or inspect the default with `--dry-run`.
 
-In chat, select the model with `/model openai gpt-6-luna`. Before sending a task, try `/budget calls 6 input 16000 output 3000` and `/effort low`. Use `/preview TASK` to check the settings offline. `/status` shows usage across runs, including cache activity, reasoning tokens and any context changes the provider reports.
+For a small test in chat, select `/model openai gpt-6-luna`, then `/budget test` and `/effort low`. The test preset lowers each run to at most five model calls and 600 output tokens. For OpenAI it also caps input at 3,000 tokens. Tighter limits stay in place. Use `/budget` to inspect your limits and `/preview TASK` for an offline preview. Use `/cost` for session token counts. Your provider reports charges.
+
+Use `/ask QUESTION` or `kiln ask "QUESTION"` for one answer without project files, tools or saved conversation history. For repository questions, use `/plan` before starting a task to allow only listing, searching and reading files.
 
 Review tracked files before connecting. Models can read eligible tracked text, including working changes. `--only PATH` limits edits. Sessions store snapshots and conversations locally. `--check 'command'` runs your check in a disposable macOS sandbox and requires a pass before applying. Shell tools are off by default.
+
+## Project instructions and context
+
+All file paths are relative to the Git root. Kiln checks each directory from the root to your working folder, then loads additional rules when you target or access nested files. It uses the first eligible nonempty tracked file in each folder, in this order.
+
+1. `AGENTS.override.md`
+2. `AGENTS.md`
+3. `CLAUDE.md`
+4. `.claude/CLAUDE.md`
+
+Use `/instructions` or `kiln instructions PATH` to see which sources apply. More specific rules apply to their subtree. Kiln keeps the original snapshot throughout the session. It skips local overrides named `CLAUDE.local.md`, untracked rules and symlinks. If an older snapshot contains `CLAUDE.local.md`, review it offline with `kiln diff ID` and start a new task before sending anything to a model.
+
+Use `/skills` to browse tracked project skills and personal skills in `.agents/skills`, `.claude/skills` and `.codex/skills`. Choose a skill in the picker or use `/skill NAME` before sending a task. The selected SKILL.md goes to the model. Starting a task with `$name` can select a tracked project skill only. Personal skills require explicit selection. Kiln does not run skill hooks. Use `/skill off` to clear the selection. A new chat, model switch or fork also clears it.
+
+Use `/context` to see request size, active references and the context policy. Kiln limits long tool results and keeps the original records locally. `/compact` queues a local checkpoint for the next follow-up. Inspect it with `/preview TASK` or cancel with `/compact off`. The checkpoint keeps user requests, references, changed paths and the latest check.
+
+On supported OpenAI models, Kiln enables server compaction when the request window is at least 48,000 bytes and there is no input cap. Server compaction can add input tokens after OpenAI counts the request. With `--max-input` or `/budget test`, Kiln uses local checkpoints and still sends any existing encrypted compaction items needed to continue. A smaller request in bytes can still use many tokens. Token limits are per run. Check your provider for billed amounts.
 
 ## Continue or switch models
 
@@ -46,6 +67,6 @@ kiln fork ID --provider openai --model gpt-6-luna --steps 6 \
 
 ## Codex and other MCP clients
 
-Configure the client to start `kiln mcp` in the Git root you want to share. The client handles the model and its own authentication. Kiln offers tools to read and prepare a proposal. You can limit writes with `--only` and provide a check with `--check` when launching the server. The client receives a proposal ID. Review it locally with `kiln diff ID`, then use `kiln apply ID` or `kiln undo ID`.
+Configure the client to start `kiln mcp` inside the Git checkout you want to share. The client handles the model and its own authentication. Kiln offers tools to read and prepare a proposal. You can limit writes with `--only` and provide a check with `--check` when launching the server. The client receives a proposal ID. Review it locally with `kiln diff ID`, then use `kiln apply ID` or `kiln undo ID`.
 
 This tap distributes the executable and runtime notices. The source repository is private. Version 0.2 starts a separate session history and leaves 0.1 data alone.
