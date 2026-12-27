@@ -1,21 +1,28 @@
 class Kiln < Formula
-  desc "Rust agent harness: terminal UI, native provider features, open standards"
+  desc "Terminal coding agent with isolated proposals, checks and reversible edits"
   homepage "https://github.com/Matthew-Eucaristo/homebrew-kiln"
-  version "0.1.6"
+  url "https://github.com/Matthew-Eucaristo/homebrew-kiln/releases/download/v0.2.0/kiln-0.2.0-macos-arm64.tar.gz"
+  version "0.2.0"
+  sha256 "9b36e66bdddb859c349b6a1f4a8cecea1b099a21e9d27ece2aa787d722958f2f"
   license any_of: ["MIT", "Apache-2.0"]
 
-  on_macos do
-    on_arm do
-      url "https://github.com/Matthew-Eucaristo/homebrew-kiln/releases/download/v0.1.6/kiln-0.1.6-macos-arm64.tar.gz"
-      sha256 "c204de917df62153baf5a57e588b5051bc83f493396903bfc8da584fb5f738ac"
-    end
-  end
+  depends_on arch: :arm64
+  depends_on macos: :sequoia
 
   def install
     bin.install "kiln"
+    pkgshare.install "licenses"
   end
 
   test do
-    assert_match "kiln 0.1.6", shell_output("#{bin}/kiln --version")
+    assert_match "kiln #{version}", shell_output("#{bin}/kiln --version")
+    system "/usr/bin/git", "init", "-q"
+    (testpath/"hello.txt").write "hello\n"
+    system "/usr/bin/git", "add", "hello.txt"
+    output = shell_output("#{bin}/kiln run --dry-run --json 'Inspect hello.txt'")
+    preview = JSON.parse(output)
+    assert_equal 1, preview.fetch("files")
+    assert_equal false, preview.fetch("remote")
+    assert_equal "hello\n", (testpath/"hello.txt").read
   end
 end
