@@ -1,8 +1,8 @@
 class Kiln < Formula
   desc "Terminal coding agent with isolated proposals, checks and reversible edits"
   homepage "https://github.com/Matthew-Eucaristo/homebrew-kiln"
-  url "https://github.com/Matthew-Eucaristo/homebrew-kiln/releases/download/v0.3.0/kiln-0.3.0-macos-arm64.tar.gz"
-  sha256 "3f44c43bdd210c080a2f7efd1081d1ef1e3634eb5c506bbaa9547193fa602d0b"
+  url "https://github.com/Matthew-Eucaristo/homebrew-kiln/releases/download/v0.3.1/kiln-0.3.1-macos-arm64.tar.gz"
+  sha256 "0811b819127d88b813ecc9d383e78649a38bb5599256e40cd5dc3c9c2134dcfc"
   license any_of: ["MIT", "Apache-2.0"]
 
   depends_on arch: :arm64
